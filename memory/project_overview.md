@@ -39,8 +39,8 @@ Exported interfaces:
 
 | Export | Version string | Macro |
 | --- | --- | --- |
-| `EXPOSE_INTERFACE(CUtilHTTPClient, IUtilHTTPClient, ...)` | `UtilHTTPClient_libcurl_007` | `UTIL_HTTPCLIENT_LIBCURL_INTERFACE_VERSION` |
-| `EXPOSE_SINGLE_INTERFACE(CUtilHTTPClientFactory, IUtilHTTPClientFactory, ...)` | `UtilHTTPClientFactory_libcurl_007` | `UTIL_HTTPCLIENT_FACTORY_LIBCURL_INTERFACE_VERSION` |
+| `EXPOSE_INTERFACE(CUtilHTTPClient, IUtilHTTPClient, ...)` | `UtilHTTPClient_libcurl_008` | `UTIL_HTTPCLIENT_LIBCURL_INTERFACE_VERSION` |
+| `EXPOSE_SINGLE_INTERFACE(CUtilHTTPClientFactory, IUtilHTTPClientFactory, ...)` | `UtilHTTPClientFactory_libcurl_008` | `UTIL_HTTPCLIENT_FACTORY_LIBCURL_INTERFACE_VERSION` |
 
 The public header declares both the libcurl and the SteamAPI version strings, so the same header
 serves both backends; the two repositories ship slightly different copies.
@@ -93,9 +93,10 @@ Behaviour worth knowing:
   connection fails even while data arrives. `SetLowSpeedTimeout(minBytesPerSecond, secs)` replaces
   the total limit with libcurl's `LOW_SPEED_LIMIT` / `LOW_SPEED_TIME` and leaves the connect timeout
   alone; use it for downloads of unknown size. libcurl averages the speed over about five seconds,
-  so a stall is reported up to that much later than `secs`. The method was appended to
-  `IUtilHTTPRequest` and the interface versions stay at `_007`: older consumers keep working, but a
-  consumer that calls it must ship with a DLL that has it.
+  so a stall is reported up to that much later than `secs`. The method raised both libcurl interface
+  versions from `_007` to `_008`, and the DLL no longer exports `_007`, so consumers must be rebuilt
+  with the new header. The SteamAPI version macros stay at `_007`: that backend does not implement
+  the method yet, so do not call it on a request created by the SteamAPI backend.
 - `Send()` only adds the easy handle to the multi handle and reports the `Requesting` state; nothing
   progresses until the host pumps `RunFrame()`.
 - PUT uses a custom method so `SetPostBody()` can copy the body without changing the wire method

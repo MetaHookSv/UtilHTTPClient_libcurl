@@ -6,8 +6,8 @@
 异步请求、流式响应及可选的共享 Cookie 容器，网络传输由 `RunFrame()` 推进。
 
 * 仅支持 Windows MSVC x86，使用 Visual Studio 2022、C++20 构建。
-* 导出 `CreateInterface`，以及 `UtilHTTPClient_libcurl_007` 和
-  `UtilHTTPClientFactory_libcurl_007` 两个接口。
+* 导出 `CreateInterface`，以及 `UtilHTTPClient_libcurl_008` 和
+  `UtilHTTPClientFactory_libcurl_008` 两个接口。
 * 共享 libcurl 启用 Windows Schannel 和 HTTPS，不含压缩、HTTP/2、SSH、PSL、IDN2 等外部依赖。
 
 ## 快速开始

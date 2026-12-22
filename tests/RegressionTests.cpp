@@ -243,7 +243,7 @@ public:
     {
         int  result = IFACE_FAILED;
         auto value  = static_cast<IUtilHTTPClientFactory*>(factory(UTIL_HTTPCLIENT_FACTORY_LIBCURL_INTERFACE_VERSION, &result));
-        Require(value != nullptr, "missing _007 factory interface");
+        Require(value != nullptr, "missing _008 factory interface");
         Equal(IFACE_OK, result, "factory return code");
         return value;
     }
@@ -359,7 +359,7 @@ static void FactoryTest(Module& module)
     Require(module.factory("unknown-interface", &result) == nullptr, "unknown interface should fail");
     Equal(IFACE_FAILED, result, "unknown interface return code");
     auto direct = static_cast<IUtilHTTPClient*>(module.factory(UTIL_HTTPCLIENT_LIBCURL_INTERFACE_VERSION, &result));
-    Require(direct != nullptr, "missing _007 client interface");
+    Require(direct != nullptr, "missing _008 client interface");
     Equal(IFACE_OK, result, "client interface return code");
     CUtilHTTPClientCreationContext context;
     direct->Init(&context);
