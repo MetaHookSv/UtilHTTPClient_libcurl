@@ -8,8 +8,8 @@ requests, streamed responses and an optional shared cookie container. Transfers 
 driven by `RunFrame()`.
 
 * Windows MSVC x86 only, built with Visual Studio 2022 and C++20.
-* Exports `CreateInterface`, plus the `UtilHTTPClient_libcurl_007` and
-  `UtilHTTPClientFactory_libcurl_007` interfaces.
+* Exports `CreateInterface`, plus the `UtilHTTPClient_libcurl_008` and
+  `UtilHTTPClientFactory_libcurl_008` interfaces.
 * Shared libcurl with Windows Schannel and HTTPS; no external compression, HTTP/2, SSH,
   PSL or IDN2 dependencies.
 

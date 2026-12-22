@@ -49,8 +49,8 @@ This file provides guidance and important rules working with code in this reposi
 
 ## Repository rules
 
-- Preserve the exported interface versions (`UtilHTTPClient_libcurl_007` and
-  `UtilHTTPClientFactory_libcurl_007`), the `IUtilHTTPClient` vtable layout and the shared header's
+- Preserve the exported interface versions (`UtilHTTPClient_libcurl_008` and
+  `UtilHTTPClientFactory_libcurl_008`), the `IUtilHTTPClient` vtable layout and the shared header's
   ABI unless an interface change is explicitly requested; the SteamAPI backend and its consumers must
   keep compiling against the same header.
 - Keep the callback-ownership contract (the request destroys its `IUtilHTTPCallbacks`) and the

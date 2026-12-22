@@ -82,6 +82,11 @@ public:
     virtual IUtilHTTPResponse* GetResponse()                          = 0;
 
     virtual void SetFollowLocation(bool b) = 0;
+
+    //Replaces the limit on the total transfer time with a stall timeout: the request fails once it stays below
+    //minBytesPerSecond for secs seconds, however long the whole transfer takes. The connect timeout is unchanged.
+    //A later SetTimeout() limits the total time again. Added in libcurl API Version 007 -> 008
+    virtual void SetLowSpeedTimeout(int minBytesPerSecond, int secs) = 0;
 };
 
 class IUtilHTTPCallbacks : public IBaseInterface
@@ -151,8 +156,9 @@ public:
     virtual bool SetCookie(const char* host, const char* url, const char* cookie) = 0;
 };
 
+//The SteamAPI backend stays at 007 until it implements SetLowSpeedTimeout
 #define UTIL_HTTPCLIENT_STEAMAPI_INTERFACE_VERSION "UtilHTTPClient_SteamAPI_007"
-#define UTIL_HTTPCLIENT_LIBCURL_INTERFACE_VERSION  "UtilHTTPClient_libcurl_007"
+#define UTIL_HTTPCLIENT_LIBCURL_INTERFACE_VERSION  "UtilHTTPClient_libcurl_008"
 
 class IUtilHTTPClientFactory : public IBaseInterface
 {
@@ -164,4 +170,4 @@ public:
 };
 
 #define UTIL_HTTPCLIENT_FACTORY_STEAMAPI_INTERFACE_VERSION "UtilHTTPClientFactory_SteamAPI_007"
-#define UTIL_HTTPCLIENT_FACTORY_LIBCURL_INTERFACE_VERSION  "UtilHTTPClientFactory_libcurl_007"
+#define UTIL_HTTPCLIENT_FACTORY_LIBCURL_INTERFACE_VERSION  "UtilHTTPClientFactory_libcurl_008"
