@@ -797,6 +797,14 @@ public:
     {
         curl_easy_setopt(m_CurlEasyHandle, CURLOPT_FOLLOWLOCATION, b ? 1L : 0L);
     }
+
+    void SetLowSpeedTimeout(int minBytesPerSecond, int secs) override
+    {
+        curl_easy_setopt(m_CurlEasyHandle, CURLOPT_LOW_SPEED_LIMIT, static_cast<long>(minBytesPerSecond));
+        curl_easy_setopt(m_CurlEasyHandle, CURLOPT_LOW_SPEED_TIME, static_cast<long>(secs));
+        // 0 removes the limit on the total transfer time
+        curl_easy_setopt(m_CurlEasyHandle, CURLOPT_TIMEOUT_MS, 0L);
+    }
 };
 
 class CUtilHTTPSyncRequest : public CUtilHTTPRequest

@@ -82,6 +82,11 @@ public:
     virtual IUtilHTTPResponse* GetResponse()                          = 0;
 
     virtual void SetFollowLocation(bool b) = 0;
+
+    //Replaces the limit on the total transfer time with a stall timeout: the request fails once it stays below
+    //minBytesPerSecond for secs seconds, however long the whole transfer takes. The connect timeout is unchanged.
+    //A later SetTimeout() limits the total time again.
+    virtual void SetLowSpeedTimeout(int minBytesPerSecond, int secs) = 0;
 };
 
 class IUtilHTTPCallbacks : public IBaseInterface

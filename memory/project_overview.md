@@ -89,6 +89,13 @@ Behaviour worth knowing:
   sharing is enabled `CURLOPT_SHARE` points at the shared handle. Method mapping covers
   GET/POST/PUT/DELETE/HEAD, and every request starts with a `Host` and a hard-coded Chrome
   `User-Agent` (overridable with `SetField`).
+- `SetTimeout()` limits the total transfer time (and the connect time), so a large file on a slow
+  connection fails even while data arrives. `SetLowSpeedTimeout(minBytesPerSecond, secs)` replaces
+  the total limit with libcurl's `LOW_SPEED_LIMIT` / `LOW_SPEED_TIME` and leaves the connect timeout
+  alone; use it for downloads of unknown size. libcurl averages the speed over about five seconds,
+  so a stall is reported up to that much later than `secs`. The method was appended to
+  `IUtilHTTPRequest` and the interface versions stay at `_007`: older consumers keep working, but a
+  consumer that calls it must ship with a DLL that has it.
 - `Send()` only adds the easy handle to the multi handle and reports the `Requesting` state; nothing
   progresses until the host pumps `RunFrame()`.
 - PUT uses a custom method so `SetPostBody()` can copy the body without changing the wire method

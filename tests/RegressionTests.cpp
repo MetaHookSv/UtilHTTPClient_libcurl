@@ -118,6 +118,10 @@ public:
 
     std::string lastRequest;
 
+    // The body of /slow, sent one byte at a time
+    static constexpr std::string_view slowBody         = "hello world";
+    static constexpr auto             slowByteInterval = 200ms;
+
 private:
     static void SendAll(SOCKET connection, std::string_view bytes)
     {
@@ -166,6 +170,21 @@ private:
             SendAll(connection, "5\r\nhello\r\n");
             std::this_thread::sleep_for(10ms);
             SendAll(connection, "6\r\n world\r\n0\r\n\r\n");
+        }
+        else if (request.starts_with("GET /slow "))
+        {
+            SendAll(connection, "HTTP/1.1 200 OK\r\nX-Port-Test: present\r\nContent-Length: " + std::to_string(slowBody.size()) + "\r\nConnection: close\r\n\r\n");
+            for (const char& byte : slowBody)
+            {
+                std::this_thread::sleep_for(slowByteInterval);
+                SendAll(connection, std::string_view(&byte, 1));
+            }
+        }
+        else if (request.starts_with("GET /stall "))
+        {
+            SendAll(connection, "HTTP/1.1 200 OK\r\nX-Port-Test: present\r\nContent-Length: 11\r\nConnection: close\r\n\r\nhello");
+            // Keep the connection open: only the client may end the transfer, before the receive timeout expires.
+            Equal(0, recv(connection, buffer.data(), static_cast<int>(buffer.size()), 0), "client must close a stalled transfer");
         }
         else
         {
@@ -681,6 +700,51 @@ static void ConcurrentStreamTest(Module& module)
     }
 }
 
+static void LowSpeedTimeoutTest(Module& module)
+{
+    Client client(module);
+
+    // A transfer that keeps receiving data may outlast the total limit that SetLowSpeedTimeout replaces.
+    {
+        constexpr int totalTimeoutSeconds = 1;
+        constexpr int minBytesPerSecond   = 1;
+        constexpr int stallSeconds        = 2;
+        static_assert(HttpServer::slowByteInterval * HttpServer::slowBody.size() > std::chrono::seconds(totalTimeoutSeconds));
+
+        HttpServer server;
+        Results    results;
+        Request    request(client.value->CreateAsyncStreamRequest(server.Url("/slow").c_str(), UtilHTTPMethod::Get, new Callbacks(results)));
+        Require(request != nullptr, "slow request creation failed");
+        request->SetTimeout(totalTimeoutSeconds);
+        request->SetLowSpeedTimeout(minBytesPerSecond, stallSeconds);
+        request->Send();
+        Pump(client.value, results);
+        server.Finish();
+        SuccessfulResponse(results);
+        Equal(HttpServer::slowBody, std::string_view(results.streamed), "slow streamed body");
+    }
+
+    // A transfer that stops receiving data must fail instead of hanging.
+    {
+        // Far above the few bytes that /stall sends, so the test does not wait for libcurl's speed average to decay
+        constexpr int minBytesPerSecond = 1000;
+        constexpr int stallSeconds      = 1;
+
+        HttpServer server;
+        Results    results;
+        Request    request(client.value->CreateAsyncStreamRequest(server.Url("/stall").c_str(), UtilHTTPMethod::Get, new Callbacks(results)));
+        Require(request != nullptr, "stalled request creation failed");
+        request->SetLowSpeedTimeout(minBytesPerSecond, stallSeconds);
+        request->Send();
+        Pump(client.value, results);
+        Require(results.completed && results.error && !request->IsRequestSuccessful(), "stalled transfer must be reported as an error");
+        Equal(std::string("hello"), results.streamed, "data received before the stall");
+        request.reset();
+        server.Finish();
+        Equal(1, results.destroyed, "stalled callback ownership");
+    }
+}
+
 static void TransportErrorTest(Module& module)
 {
     // Reserve a port without listening so connection refusal is deterministic.
@@ -738,6 +802,8 @@ int wmain(int argc, wchar_t** argv)
             RequestHeadersTest(module);
         else if (scenario == L"ConcurrentStream")
             ConcurrentStreamTest(module);
+        else if (scenario == L"LowSpeedTimeout")
+            LowSpeedTimeoutTest(module);
         else if (scenario == L"Put")
             PutTest(module);
         else if (scenario == L"Redirect")
